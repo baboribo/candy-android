@@ -1,0 +1,61 @@
+{
+  "format": "candy.ambient.settings",
+  "version": 1,
+  "enabled": true,
+  "album": {
+    "enabled": true,
+    "opacityPercent": 100,
+    "blurPasses": 12,
+    "warpIntensity": 1,
+    "animationSpeed": 1.1,
+    "saturation": 1.25,
+    "dithering": 0.045,
+    "scale": 1.2,
+    "darkTintPercent": 0,
+    "brightnessPercent": 68,
+    "maxLuminancePercent": 49,
+    "vignettePercent": 20,
+    "protectText": false,
+    "transitionMs": 1000
+  },
+  "video": {
+    "enabled": true,
+    "opacityPercent": 99,
+    "blurPasses": 11,
+    "warpIntensity": 1,
+    "animationSpeed": 1,
+    "saturation": 1.2,
+    "dithering": 0.1,
+    "scale": 1.2,
+    "darkTintPercent": 0,
+    "brightnessPercent": 68,
+    "maxLuminancePercent": 49,
+    "vignettePercent": 20,
+    "protectText": false,
+    "colorResponseMs": 100
+  },
+  "halo": {
+    "enabled": false,
+    "opacityPercent": 95,
+    "sigmaPercentOfShortSide": 20,
+    "sourceScale": 1.1,
+    "brightnessPercent": 100,
+    "maxLuminancePercent": 100
+  },
+  "audio": {
+    "albumResponsive": true,
+    "videoResponsive": true,
+    "threshold": 0.3,
+    "albumSpeedMultiplier": 4.75,
+    "albumZoomPercent": 13,
+    "videoSpeedMultiplier": 5.75,
+    "videoZoomPercent": 23,
+    "attackMs": 0,
+    "releaseMs": 375
+  },
+  "performance": {
+    "videoSampleLongEdge": 96,
+    "videoSampleFps": 17,
+    "renderFps": 30
+  }
+}

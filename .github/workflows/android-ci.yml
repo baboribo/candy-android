@@ -1,0 +1,455 @@
+# Verify on every pull request and on main; deliver QA files only on request.
+#
+# JDK 21: AGP 9.4 runs on 17 or newer and this project emits Java 17 bytecode.
+# The unit tests also open jdk.internal.access, which Robolectric needs on JDK 21
+# (app/build.gradle.kts). CI uses the same JDK those tests were written for.
+#
+# Each hosted runner creates a disposable debug key. No production credentials.
+
+name: Android CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      deliver_artifacts:
+        description: "Deliver verified QA APKs and screenshots (3 days)"
+        type: boolean
+        required: true
+        default: true
+
+concurrency:
+  group: android-ci-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && 'qa' || 'verify' }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  debug:
+    name: Unit tests and debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      attempt: ${{ steps.apk.outputs.attempt }}
+      stage: ${{ steps.stage.outcome }}
+      upload: ${{ steps.upload.outcome }}
+      readback: ${{ steps.readback.outcome }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      artifact_digest: ${{ steps.upload.outputs.artifact-digest }}
+      artifact_url: ${{ steps.upload.outputs.artifact-url }}
+      artifact_bytes: ${{ steps.readback.outputs.bytes }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check public source boundary
+        run: python3 scripts/check-public.py
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install SDK packages
+        run: sdkmanager --install "platforms;android-37.0" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Name the artifacts and record checkout
+        id: apk
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          source_sha=$(git rev-parse HEAD)
+          scope="${PR_NUMBER:+pr-${PR_NUMBER}-}"
+          suffix="${scope}${source_sha:0:12}-r${GITHUB_RUN_ID}-a${GITHUB_RUN_ATTEMPT}"
+          {
+            echo "name=candy-qa-${suffix}"
+            echo "reports=unit-test-reports-${suffix}"
+            echo "attempt=${GITHUB_RUN_ATTEMPT}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "## Candy CI verification evidence"
+            echo ""
+            echo "- Run: ${GITHUB_RUN_ID}, attempt ${GITHUB_RUN_ATTEMPT}"
+            echo "- Event: ${GITHUB_EVENT_NAME}"
+            echo "- Checked-out SHA: ${source_sha}"
+            echo "- Event SHA: ${GITHUB_SHA}"
+            echo "- PR head SHA: ${PR_HEAD_SHA:-not a PR event}"
+            echo "- UTC: $(date -u +%FT%TZ)"
+            echo ""
+          } | tee "$RUNNER_TEMP/candy-ci-record.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enforce Candy UI ownership
+        id: ownership
+        run: python3 scripts/check-candy-ui.py
+
+      # Robolectric resolves Android runtime JARs outside Gradle, in ~/.m2.
+      # Keep those verified artifacts across runner invocations; Gradle's build
+      # cache alone does not prevent repeated large Maven Central downloads.
+      - name: Restore Robolectric runtime cache
+        id: robolectric-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository/org/robolectric/android-all-instrumented
+            ~/.m2/repository/org/robolectric/android-all
+          key: robolectric-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'app/build.gradle.kts', 'ui-catalog/build.gradle.kts') }}
+
+      - name: Run unit tests
+        id: tests
+        run: ./gradlew :app:testDebugUnitTest :ui-catalog:testDebugUnitTest --stacktrace --build-cache
+
+      - name: Verify unit test result counts
+        id: counts
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          lines = ["### Unit test results", ""]
+          failed = False
+          for module in ("app", "ui-catalog"):
+              reports = sorted(Path(module, "build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+              counts = dict.fromkeys(("tests", "failures", "errors", "skipped"), 0)
+              if not reports:
+                  lines.append(f"- {module}: no test XML; verification failed")
+                  failed = True
+                  continue
+              try:
+                  for report in reports:
+                      suite = ET.parse(report).getroot()
+                      for k in counts:
+                          value = int(suite.attrib[k])
+                          if value < 0:
+                              raise ValueError("negative count")
+                          counts[k] += value
+              except (ET.ParseError, KeyError, ValueError, OSError):
+                  lines.append(f"- {module}: invalid test XML; verification failed")
+                  failed = True
+                  continue
+              lines.append(f"- {module}: {counts}")
+              if counts["tests"] == 0 or counts["failures"] or counts["errors"] or counts["skipped"]:
+                  failed = True
+          record = "\n".join(lines) + "\n\n"
+          print(record, flush=True)
+          for path in (Path(os.environ["GITHUB_STEP_SUMMARY"]), Path(os.environ["RUNNER_TEMP"], "candy-ci-record.md")):
+              with path.open("a", encoding="utf-8") as f:
+                  f.write(record)
+          if failed:
+              raise SystemExit("Invalid, failing or skipped unit-test results")
+          PY
+
+      - name: Verify rendered screenshot outputs
+        id: png
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          lines = ["### Rendered PNG checks", ""]
+          failed = False
+          for module in ("app", "ui-catalog"):
+              images = sorted(Path(module, "build/screenshots").glob("*.png"))
+              if not images:
+                  lines.append(f"- {module}: no rendered PNG; verification failed")
+                  failed = True
+                  continue
+              bad = []
+              for image in images:
+                  with image.open("rb") as f:
+                      if f.read(8) != b"\x89PNG\r\n\x1a\n":
+                          bad.append(image.name)
+              lines.append(f"- {module}: {len(images)} PNG(s); invalid headers: {len(bad)}")
+              for name in bad:
+                  print(f"Invalid PNG: {module}/{name}")
+              failed |= bool(bad)
+          record = "\n".join(lines) + "\n\n"
+          print(record, flush=True)
+          for path in (Path(os.environ["GITHUB_STEP_SUMMARY"]), Path(os.environ["RUNNER_TEMP"], "candy-ci-record.md")):
+              with path.open("a", encoding="utf-8") as f:
+                  f.write(record)
+          if failed:
+              raise SystemExit("Missing or invalid rendered PNGs")
+          PY
+
+      # Small, allowlisted Robolectric previews for player reviews. Never use device captures.
+      - name: Render player fixture previews for visual review
+        if: ${{ success() && github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[Phase 2-') }}
+        run: |
+          cat > "$RUNNER_TEMP/FixturePreview.java" <<'JAVA'
+          import java.awt.*;
+          import java.awt.image.BufferedImage;
+          import java.io.*;
+          import java.util.Base64;
+          import javax.imageio.ImageIO;
+
+          class FixturePreview {
+              public static void main(String[] args) throws Exception {
+                  // Only named synthetic fixtures. Do not enumerate user data or device outputs.
+                  for (String name : args) {
+                      File file = new File("app/build/screenshots", name + ".png");
+                      if (!file.exists()) continue;
+                      BufferedImage in = ImageIO.read(file);
+                      double s = Math.min(1.0, 860.0 / Math.max(in.getWidth(), in.getHeight()));
+                      int w = (int)Math.round(s * in.getWidth()), h = (int)Math.round(s * in.getHeight());
+                      BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+                      Graphics2D g = out.createGraphics();
+                      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                      g.drawImage(in, 0, 0, w, h, null);
+                      g.dispose();
+                      ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                      if (!ImageIO.write(out, "jpeg", bytes)) throw new IOException("JPEG unavailable");
+                      String encoded = Base64.getEncoder().encodeToString(bytes.toByteArray());
+                      for (int i = 0; i < encoded.length(); i += 4096)
+                          System.out.println("FIXTURE " + name + " " + i + " " + encoded.substring(i, Math.min(i+4096, encoded.length())));
+                  }
+              }
+          }
+          JAVA
+          java -Djava.awt.headless=true "$RUNNER_TEMP/FixturePreview.java" \
+            phase2_3_cover_player phase2_3_inner_solo phase2_3_inner_lyrics \
+            phase2_6_sleep_cover phase2_6_sleep_inner phase2_7_book phase2_7_tabletop phase2_7_tabletop_queue
+
+      # Save immediately after successful tests so later APK/artifact upload
+      # failures do not discard the runtime cache. Never skip any test on a hit.
+      - name: Save Robolectric runtime cache
+        if: ${{ steps.tests.outcome == 'success' && steps.robolectric-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.m2/repository/org/robolectric/android-all-instrumented
+            ~/.m2/repository/org/robolectric/android-all
+          key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
+
+      - name: Upload unit test reports
+        id: reports
+        if: ${{ !cancelled() && (steps.tests.outcome == 'failure' || steps.counts.outcome == 'failure' || steps.png.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.reports }}
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            ui-catalog/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: false
+
+      - name: Assemble debug APK
+        id: assemble
+        run: ./gradlew :app:assembleDebug --stacktrace --build-cache
+
+      # Compile the device regression suite too. Building it is not a device test.
+      - name: Compile instrumentation tests
+        id: instrumentation
+        run: ./gradlew :app:assembleDebugAndroidTest --stacktrace --build-cache
+
+      # All verification and assembly finish before any requested QA delivery.
+      - name: Assemble standalone Candy UI catalog
+        id: catalog
+        run: ./gradlew :ui-catalog:assembleDebug --stacktrace --build-cache
+
+      - name: Record local APK evidence
+        id: evidence
+        run: |
+          set -euo pipefail
+          app=app/build/outputs/apk/debug/app-debug.apk
+          catalog=ui-catalog/build/outputs/apk/debug/ui-catalog-debug.apk
+          test -s "$app"
+          test -s "$catalog"
+          {
+            echo "### Built APKs (local only, not proof of delivery)"
+            echo ""
+            echo '```text'
+            stat -c '%s bytes  %n' "$app" "$catalog"
+            sha256sum "$app" "$catalog"
+            echo '```'
+            echo ""
+            echo "Instrumentation APK compiled; device tests and visual review NOT performed by CI."
+            echo ""
+          } | tee -a "$RUNNER_TEMP/candy-ci-record.md" >> "$GITHUB_STEP_SUMMARY"
+
+      # These three transport steps defer their failure ONLY to the independent
+      # required-for-request delivery verdict below. Never use conclusion here.
+      - name: Stage one canonical QA bundle
+        id: stage
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.deliver_artifacts }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/candy-qa-bundle"
+          mkdir -p "$bundle/app/screenshots" "$bundle/ui-catalog/screenshots"
+          cp app/build/outputs/apk/debug/app-debug.apk "$bundle/app/"
+          cp ui-catalog/build/outputs/apk/debug/ui-catalog-debug.apk "$bundle/ui-catalog/"
+          cp app/build/screenshots/*.png "$bundle/app/screenshots/"
+          cp ui-catalog/build/screenshots/*.png "$bundle/ui-catalog/screenshots/"
+          cp "$RUNNER_TEMP/candy-ci-record.md" "$bundle/verification.md"
+          (
+            cd "$bundle"
+            find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+            test -s SHA256SUMS
+            sha256sum --strict -c SHA256SUMS
+          )
+          {
+            echo '<details><summary>Local payload SHA-256 (not proof of delivery)</summary>'
+            echo ""
+            echo '```text'
+            cat "$bundle/SHA256SUMS"
+            echo '```'
+            echo '</details>'
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload QA bundle (one archive)
+        id: upload
+        if: ${{ success() && steps.stage.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ runner.temp }}/candy-qa-bundle/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 6
+          overwrite: false
+
+      - name: Download uploaded QA archive and verify checksums
+        id: readback
+        if: ${{ success() && steps.upload.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]]
+          digest="${ARTIFACT_DIGEST#sha256:}"
+          [[ "$digest" =~ ^[[:xdigit:]]{64}$ ]]
+          work=$(mktemp -d "$RUNNER_TEMP/candy-readback.XXXXXX")
+          curl --fail --silent --show-error --location --retry 2 \
+            --connect-timeout 10 --max-time 180 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o "$work/artifact.zip"
+          printf '%s  %s\n' "$digest" "$work/artifact.zip" | sha256sum --strict -c -
+          unzip -tq "$work/artifact.zip"
+          unzip -q "$work/artifact.zip" -d "$work/extracted"
+          cmp "$RUNNER_TEMP/candy-qa-bundle/SHA256SUMS" "$work/extracted/SHA256SUMS"
+          (cd "$work/extracted" && sha256sum --strict -c SHA256SUMS)
+          bytes=$(stat -c %s "$work/artifact.zip")
+          echo "bytes=$bytes" >> "$GITHUB_OUTPUT"
+
+      - name: Summarize verification and file delivery independently
+        if: ${{ !cancelled() }}
+        env:
+          REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.deliver_artifacts }}
+          OWNERSHIP: ${{ steps.ownership.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          COUNTS: ${{ steps.counts.outcome }}
+          PNG: ${{ steps.png.outcome }}
+          APP_APK: ${{ steps.assemble.outcome }}
+          INSTRUMENTATION: ${{ steps.instrumentation.outcome }}
+          CATALOG_APK: ${{ steps.catalog.outcome }}
+          EVIDENCE: ${{ steps.evidence.outcome }}
+          STAGE: ${{ steps.stage.outcome }}
+          UPLOAD: ${{ steps.upload.outcome }}
+          READBACK: ${{ steps.readback.outcome }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          ARTIFACT_BYTES: ${{ steps.readback.outputs.bytes }}
+          REPORT: ${{ steps.reports.outcome }}
+          REPORT_URL: ${{ steps.reports.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Independent outcomes (raw step outcomes)"
+            echo ""
+            echo '| Check | Result |'
+            echo '| --- | --- |'
+            printf '| %s | %s |\n' \
+              'UI ownership' "${OWNERSHIP:-not-run}" \
+              'Unit tests' "${TESTS:-not-run}" \
+              'Result counts' "${COUNTS:-not-run}" \
+              'PNG headers' "${PNG:-not-run}" \
+              'App APK' "${APP_APK:-not-run}" \
+              'Instrumentation APK (compile only)' "${INSTRUMENTATION:-not-run}" \
+              'Catalog APK' "${CATALOG_APK:-not-run}" \
+              'Local APK evidence' "${EVIDENCE:-not-run}" \
+              'Failure report upload' "${REPORT:-not-run}" \
+              'QA bundle stage' "${STAGE:-not-run}" \
+              'QA upload' "${UPLOAD:-not-run}" \
+              'QA download and SHA-256' "${READBACK:-not-run}"
+            echo ""
+            if [[ "$REPORT" == success && -n "$REPORT_URL" ]]; then
+              printf '[Failure report (14 days; upload only)](%s)\n\n' "$REPORT_URL"
+            elif [[ "$REPORT" == failure ]]; then
+              echo 'Failure report unavailable; retain the original job log and failure reason.'
+            fi
+            if [[ "$REQUESTED" != true ]]; then
+              echo '**QA delivery: NOT REQUESTED.** No installable file is promised by this run.'
+            elif [[ "$EVIDENCE" != success ]]; then
+              echo '**QA delivery: NOT ATTEMPTED.** Verification did not complete successfully.'
+            elif [[ "$STAGE" == success && "$UPLOAD" == success && "$READBACK" == success && -n "$ARTIFACT_ID" && -n "$ARTIFACT_DIGEST" && -n "$ARTIFACT_URL" && "$ARTIFACT_BYTES" =~ ^[1-9][0-9]*$ ]]; then
+              printf '**QA delivery: verified.** [Download bundle (3 days)](%s)\n' "$ARTIFACT_URL"
+              printf '\nArtifact ID: `%s`; archive SHA-256: `%s`; bytes: %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "$ARTIFACT_BYTES"
+              echo 'Device installation and visual review remain separate.'
+            else
+              echo '**QA delivery: FAILED or unverified.** See the stage/upload/readback log and Artifact delivery check.'
+              echo 'Do not use an unverified download or treat an older APK as this run.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  delivery:
+    name: Artifact delivery
+    needs: debug
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.deliver_artifacts && needs.debug.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Enforce requested delivery verdict
+        env:
+          PRODUCER_ATTEMPT: ${{ needs.debug.outputs.attempt }}
+          STAGE: ${{ needs.debug.outputs.stage }}
+          UPLOAD: ${{ needs.debug.outputs.upload }}
+          READBACK: ${{ needs.debug.outputs.readback }}
+          ARTIFACT_ID: ${{ needs.debug.outputs.artifact_id }}
+          ARTIFACT_DIGEST: ${{ needs.debug.outputs.artifact_digest }}
+          ARTIFACT_URL: ${{ needs.debug.outputs.artifact_url }}
+          ARTIFACT_BYTES: ${{ needs.debug.outputs.artifact_bytes }}
+        run: |
+          set -euo pipefail
+          {
+            printf '## Artifact delivery verdict\n\n'
+            printf 'Producer attempt: %s; current attempt: %s\n\n' "${PRODUCER_ATTEMPT:-missing}" "$GITHUB_RUN_ATTEMPT"
+            printf 'Stage: %s; upload: %s; download verification: %s\n\n' "${STAGE:-missing}" "${UPLOAD:-missing}" "${READBACK:-missing}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$PRODUCER_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]]; then
+            echo '::error::The file-producing job must run in this attempt. Re-run all jobs, not only the verdict.'
+            exit 1
+          fi
+          if [[ "$STAGE" != success || "$UPLOAD" != success || "$READBACK" != success || ! "$ARTIFACT_ID" =~ ^[0-9]+$ || ! "${ARTIFACT_DIGEST#sha256:}" =~ ^[[:xdigit:]]{64}$ || -z "$ARTIFACT_URL" || ! "$ARTIFACT_BYTES" =~ ^[1-9][0-9]*$ ]]; then
+            echo '::error::Requested QA artifact delivery did not complete and verify. See producer raw outcomes.'
+            echo '**FAILED:** Requested file delivery is not verified.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          printf '**PASS:** Artifact ID `%s` verified in this attempt.\n' "$ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"

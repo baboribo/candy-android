@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "blockCases": [
+    {
+      "id": "none",
+      "levels": [],
+      "level": null,
+      "hideLyrics": false,
+      "blockAi": false
+    },
+    {
+      "id": "warning",
+      "levels": [
+        "warning"
+      ],
+      "level": null,
+      "hideLyrics": false,
+      "blockAi": false
+    },
+    {
+      "id": "unknown",
+      "levels": [
+        null,
+        "unknown"
+      ],
+      "level": null,
+      "hideLyrics": false,
+      "blockAi": false
+    },
+    {
+      "id": "ai-off",
+      "levels": [
+        "warning",
+        "ai_off"
+      ],
+      "level": "ai_off",
+      "hideLyrics": false,
+      "blockAi": true
+    },
+    {
+      "id": "full-wins",
+      "levels": [
+        "ai_off",
+        "full",
+        "warning"
+      ],
+      "level": "full",
+      "hideLyrics": true,
+      "blockAi": true
+    }
+  ],
+  "extraCases": [
+    {
+      "id": "blocked-human",
+      "answer": {
+        "number": 1,
+        "ai": "blocked",
+        "doc": {
+          "format": 3,
+          "cast": [],
+          "lines": [
+            {
+              "start": 0,
+              "end": 300,
+              "text": "{one|원} {two|투}",
+              "tr": "하나 둘",
+              "words": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  100,
+                  200
+                ]
+              ],
+              "prov": {
+                "reading": {
+                  "src": "human",
+                  "checked": true
+                },
+                "tr": {
+                  "src": "ai",
+                  "checked": true
+                }
+              },
+              "bg": {
+                "text": "{echo|에코}",
+                "tr": "메아리",
+                "words": [
+                  [
+                    150,
+                    250
+                  ]
+                ],
+                "prov": {
+                  "reading": {
+                    "src": "ai",
+                    "checked": true
+                  },
+                  "tr": {
+                    "src": "human",
+                    "checked": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "mainReading": true,
+        "mainTranslation": false,
+        "backgroundReading": false,
+        "backgroundTranslation": true
+      }
+    },
+    {
+      "id": "blocked-ai",
+      "answer": {
+        "number": 1,
+        "ai": "blocked",
+        "doc": {
+          "format": 3,
+          "cast": [],
+          "lines": [
+            {
+              "start": 0,
+              "end": 300,
+              "text": "{one|원} {two|투}",
+              "tr": "하나 둘",
+              "words": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  100,
+                  200
+                ]
+              ],
+              "prov": {
+                "reading": {
+                  "src": "ai",
+                  "checked": true
+                },
+                "tr": {
+                  "src": "lrclib",
+                  "checked": true
+                }
+              },
+              "bg": {
+                "text": "{echo|에코}",
+                "tr": "메아리",
+                "words": [
+                  [
+                    150,
+                    250
+                  ]
+                ],
+                "prov": {
+                  "reading": {
+                    "src": "lrclib",
+                    "checked": true
+                  },
+                  "tr": {
+                    "src": "ai",
+                    "checked": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "mainReading": false,
+        "mainTranslation": false,
+        "backgroundReading": false,
+        "backgroundTranslation": false
+      }
+    },
+    {
+      "id": "blocked-lrclib",
+      "answer": {
+        "number": 1,
+        "ai": "blocked",
+        "doc": {
+          "format": 3,
+          "cast": [],
+          "lines": [
+            {
+              "start": 0,
+              "end": 300,
+              "text": "{one|원} {two|투}",
+              "tr": "하나 둘",
+              "words": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  100,
+                  200
+                ]
+              ],
+              "prov": {
+                "reading": {
+                  "src": "lrclib",
+                  "checked": true
+                },
+                "tr": {
+                  "src": "qq",
+                  "checked": true
+                }
+              },
+              "bg": {
+                "text": "{echo|에코}",
+                "tr": "메아리",
+                "words": [
+                  [
+                    150,
+                    250
+                  ]
+                ],
+                "prov": {
+                  "reading": {
+                    "src": "qq",
+                    "checked": true
+                  },
+                  "tr": {
+                    "src": "lrclib",
+                    "checked": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "mainReading": false,
+        "mainTranslation": false,
+        "backgroundReading": false,
+        "backgroundTranslation": false
+      }
+    },
+    {
+      "id": "blocked-qq",
+      "answer": {
+        "number": 1,
+        "ai": "blocked",
+        "doc": {
+          "format": 3,
+          "cast": [],
+          "lines": [
+            {
+              "start": 0,
+              "end": 300,
+              "text": "{one|원} {two|투}",
+              "tr": "하나 둘",
+              "words": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  100,
+                  200
+                ]
+              ],
+              "prov": {
+                "reading": {
+                  "src": "qq",
+                  "checked": true
+                },
+                "tr": {
+                  "src": "youtube_music",
+                  "checked": true
+                }
+              },
+              "bg": {
+                "text": "{echo|에코}",
+                "tr": "메아리",
+                "words": [
+                  [
+                    150,
+                    250
+                  ]
+                ],
+                "prov": {
+                  "reading": {
+                    "src": "youtube_music",
+                    "checked": true
+                  },
+                  "tr": {
+                    "src": "qq",
+                    "checked": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "mainReading": false,
+        "mainTranslation": false,
+        "backgroundReading": false,
+        "backgroundTranslation": false
+      }
+    },
+    {
+      "id": "blocked-youtube_music",
+      "answer": {
+        "number": 1,
+        "ai": "blocked",
+        "doc": {
+          "format": 3,
+          "cast": [],
+          "lines": [
+            {
+              "start": 0,
+              "end": 300,
+              "text": "{one|원} {two|투}",
+              "tr": "하나 둘",
+              "words": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  100,
+                  200
+                ]
+              ],
+              "prov": {
+                "reading": {
+                  "src": "youtube_music",
+                  "checked": true
+                }
+              },
+              "bg": {
+                "text": "{echo|에코}",
+                "tr": "메아리",
+                "words": [
+                  [
+                    150,
+                    250
+                  ]
+                ],
+                "prov": {
+                  "tr": {
+                    "src": "youtube_music",
+                    "checked": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "mainReading": false,
+        "mainTranslation": false,
+        "backgroundReading": false,
+        "backgroundTranslation": false
+      }
+    },
+    {
+      "id": "blocked-unknown",
+      "answer": {
+        "number": 1,
+        "ai": "blocked",
+        "doc": {
+          "format": 3,
+          "cast": [],
+          "lines": [
+            {
+              "start": 0,
+              "end": 300,
+              "text": "{one|원} {two|투}",
+              "tr": "하나 둘",
+              "words": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  100,
+                  200
+                ]
+              ],
+              "prov": {
+                "tr": {
+                  "src": "human",
+                  "checked": true
+                }
+              },
+              "bg": {
+                "text": "{echo|에코}",
+                "tr": "메아리",
+                "words": [
+                  [
+                    150,
+                    250
+                  ]
+                ],
+                "prov": {
+                  "reading": {
+                    "src": "human",
+                    "checked": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "mainReading": false,
+        "mainTranslation": true,
+        "backgroundReading": true,
+        "backgroundTranslation": false
+      }
+    },
+    {
+      "id": "unblocked-ai-and-external",
+      "answer": {
+        "number": 1,
+        "doc": {
+          "format": 3,
+          "cast": [],
+          "lines": [
+            {
+              "start": 0,
+              "end": 300,
+              "text": "{one|원} {two|투}",
+              "tr": "하나 둘",
+              "words": [
+                [
+                  0,
+                  100
+                ],
+                [
+                  100,
+                  200
+                ]
+              ],
+              "prov": {
+                "reading": {
+                  "src": "ai",
+                  "checked": true
+                },
+                "tr": {
+                  "src": "lrclib",
+                  "checked": true
+                }
+              },
+              "bg": {
+                "text": "{echo|에코}",
+                "tr": "메아리",
+                "words": [
+                  [
+                    150,
+                    250
+                  ]
+                ],
+                "prov": {
+                  "reading": {
+                    "src": "lrclib",
+                    "checked": true
+                  },
+                  "tr": {
+                    "src": "ai",
+                    "checked": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "mainReading": true,
+        "mainTranslation": true,
+        "backgroundReading": true,
+        "backgroundTranslation": true
+      }
+    }
+  ],
+  "cacheCases": [
+    {
+      "id": "legacy-have",
+      "number": 7,
+      "have": 7,
+      "stamp": "current",
+      "requireStamp": false,
+      "unchanged": true
+    },
+    {
+      "id": "same",
+      "number": 7,
+      "have": 7,
+      "stamp": "current",
+      "haveMeta": "current",
+      "requireStamp": false,
+      "unchanged": true
+    },
+    {
+      "id": "old-meta",
+      "number": 7,
+      "have": 7,
+      "stamp": "current",
+      "haveMeta": "old",
+      "requireStamp": false,
+      "unchanged": false
+    },
+    {
+      "id": "no-meta-yet",
+      "number": 7,
+      "have": 7,
+      "stamp": "current",
+      "haveMeta": null,
+      "requireStamp": false,
+      "unchanged": false
+    },
+    {
+      "id": "different-revision",
+      "number": 7,
+      "have": 6,
+      "stamp": "current",
+      "haveMeta": "current",
+      "requireStamp": false,
+      "unchanged": false
+    },
+    {
+      "id": "blocked-legacy",
+      "number": 7,
+      "have": 7,
+      "stamp": "current",
+      "requireStamp": true,
+      "unchanged": false
+    },
+    {
+      "id": "blocked-current",
+      "number": 7,
+      "have": 7,
+      "stamp": "current",
+      "haveMeta": "current",
+      "requireStamp": true,
+      "unchanged": true
+    }
+  ],
+  "video": {
+    "main": "mainvideo01",
+    "rows": [
+      {
+        "video_id": "othervideo1",
+        "idx": 0,
+        "song_from_ms": 2000,
+        "song_to_ms": 8000,
+        "video_at_ms": 1000
+      }
+    ],
+    "timing": {
+      "othervideo1": [
+        {
+          "song_from_ms": 2000,
+          "song_to_ms": 8000,
+          "video_at_ms": 1000
+        }
+      ]
+    },
+    "probes": [
+      {
+        "video": "mainvideo01",
+        "videoMs": 4500,
+        "songMs": 4500
+      },
+      {
+        "video": "othervideo1",
+        "videoMs": 999,
+        "songMs": null
+      },
+      {
+        "video": "othervideo1",
+        "videoMs": 1000,
+        "songMs": 2000
+      },
+      {
+        "video": "othervideo1",
+        "videoMs": 6999,
+        "songMs": 7999
+      },
+      {
+        "video": "othervideo1",
+        "videoMs": 7000,
+        "songMs": null
+      },
+      {
+        "video": "unknown0000",
+        "videoMs": 4500,
+        "songMs": null
+      }
+    ]
+  }
+}

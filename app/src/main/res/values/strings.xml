@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Every word the app shows. Korean is the app's language, so it is the default (values/).
+    Names: where the string appears first (tab, player, settings…), then what it is.
+-->
+<resources>
+    <string name="app_name">Candy</string>
+
+    <!-- Common -->
+    <string name="back">뒤로</string>
+    <string name="ok">확인</string>
+    <string name="cancel">취소</string>
+    <string name="close">닫기</string>
+    <string name="done">완료</string>
+    <string name="clear">지우기</string>
+    <string name="retry">다시 시도</string>
+    <string name="loading_slow">불러오는 중</string>
+    <string name="see_all_label">모두 보기</string>
+    <string name="retry_more">더 불러오기 다시 시도</string>
+    <string name="play">재생</string>
+    <string name="pause">일시정지</string>
+    <string name="shuffle">임의 재생</string>
+    <string name="repeat">반복</string>
+    <string name="repeat_off">해제</string>
+    <string name="repeat_all">전체 반복</string>
+    <string name="repeat_one">한 곡 반복</string>
+    <string name="previous_song">이전 곡</string>
+    <string name="next_song">다음 곡</string>
+    <string name="song_options">곡 옵션</string>
+    <string name="song_options_for">%1$s 옵션</string>
+    <string name="now_playing">재생 중</string>
+    <string name="up_next">다음 트랙</string>
+    <string name="player_queue">대기열</string>
+    <string name="close_player_panel">왼쪽 패널 닫기</string>
+    <string name="playing_from">재생 중인 곳</string>
+    <string name="queue_source_unknown">출처 정보 없음</string>
+    <string name="open_queue_source">재생 출처로 이동</string>
+    <string name="liked">좋아요</string>
+    <string name="liked_unknown">좋아요 추가 (현재 상태 미확인)</string>
+    <string name="explicit">청소년 유해</string>
+    <string name="separator_dot">" · "</string>
+    <string name="year">%1$d년</string>
+    <string name="duration_summary">%1$d곡, %2$d분</string>
+
+    <!-- Kinds of things, as list lines and filters name them -->
+    <string name="kind_song">노래</string>
+    <string name="kind_video">동영상</string>
+    <string name="kind_album">앨범</string>
+    <string name="kind_single">싱글</string>
+    <string name="kind_ep">EP</string>
+    <string name="kind_playlist">재생목록</string>
+    <string name="kind_artist">아티스트</string>
+    <string name="kind_mix">믹스</string>
+    <string name="kind_radio">라디오</string>
+    <string name="kind_automatic_playlist">자동 재생목록</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">홈</string>
+    <string name="tab_library">보관함</string>
+    <string name="tab_search">검색</string>
+
+    <!-- Load failures (the title says what didn't load; the message says why) -->
+    <string name="sign_in_needed">로그인이 필요합니다</string>
+    <string name="error_signed_out">YouTube Music에 로그인되어 있지 않거나 세션이 만료되었습니다.</string>
+    <string name="error_http">YouTube Music 서버 오류 (HTTP %1$d)</string>
+    <string name="error_unexpected_response">YouTube Music 응답을 해석하지 못했습니다.</string>
+    <string name="error_not_found">페이지를 찾을 수 없습니다.</string>
+    <string name="error_offline">네트워크에 연결할 수 없습니다.</string>
+    <string name="error_unknown">알 수 없는 오류가 발생했습니다.</string>
+
+    <!-- Audio quality (settings) -->
+    <string name="settings_playback">재생</string>
+    <string name="settings_playback_summary">음질</string>
+    <string name="settings_display">화면</string>
+    <string name="settings_display_summary">아트 색, 애니메이션</string>
+    <string name="settings_storage">저장공간·캐시</string>
+    <string name="settings_storage_summary">받아 둔 것</string>
+    <string name="settings_about">앱 정보·라이선스</string>
+    <string name="settings_about_summary">버전과 고지</string>
+    <string name="settings_search">설정 검색</string>
+    <string name="settings_search_empty">어떤 설정을 찾으세요?</string>
+    <string name="settings_search_none">맞는 설정이 없어요</string>
+    <string name="settings_art_color">앰비언트 라이팅</string>
+    <string name="settings_art_color_summary">앨범 아트와 실제 영상의 색이 재생 화면 주변으로 부드럽게 퍼져요.</string>
+    <string name="settings_motion_note">애니메이션 줄이기는 휴대폰 설정을 따라요. 켜져 있으면 이동 대신 페이드하고, 색은 바로 바뀌어요.</string>
+    <string name="settings_storage_note">받아 둔 곡이나 가사를 여기서 지우는 기능은 아직 없어요.</string>
+    <string name="settings_about_note">Candy for Android · GPL-3.0-only\n소스 코드 https://github.com/baboribo/candy-android\n외부 구성 요소에는 아래 고지가 적용됩니다.</string>
+    <string name="signed_out_done">이 기기에서 로그아웃했어요</string>
+    <string name="lyrics_group_sources">가져올 곳</string>
+    <string name="lyrics_group_extras">번역과 발음</string>
+    <string name="lyrics_show_readings_summary">가사 낱말 아래에 한글 발음을 보여요.</string>
+    <string name="lyrics_show_translation_summary">가사 줄 아래에 번역을 보여요.</string>
+    <string name="settings_audio_quality">음질</string>
+    <string name="settings_audio_quality_summary">높음은 256kbps, 보통은 128kbps로 데이터를 덜 써요. 다음 곡부터 바뀌어요.</string>
+    <string name="audio_quality_high">높음</string>
+    <string name="audio_quality_normal">보통</string>
+
+    <!-- Video picture quality (player menu and its dialog) -->
+    <string name="video_quality">화질</string>
+    <string name="video_quality_menu">화질 · %1$s</string>
+    <string name="video_quality_auto">자동</string>
+    <string name="video_quality_auto_playing">자동 (지금 %1$dp)</string>
+    <string name="video_quality_height">%1$dp</string>
+
+    <!-- Playback that stopped (the dialog) -->
+    <string name="playback_failed">재생하지 못했습니다</string>
+    <string name="playback_unplayable">이 곡은 여기에서 재생할 수 없습니다.</string>
+    <string name="playback_no_format">재생할 수 있는 오디오 형식이 없습니다.</string>
+    <string name="playback_solver">재생 준비에 실패했습니다. 잠시 후 다시 시도하세요.</string>
+    <string name="playback_http">오디오를 불러오지 못했습니다 (HTTP %1$d).</string>
+    <string name="playback_solver_outdated">YouTube 플레이어(%1$s)가 바뀌어 서명 해석기가 풀지 못했습니다. 해석기 버전을 올려야 합니다(README의 \'해석기 버전 올리기\').</string>
+    <string name="playback_no_video">이 동영상은 화면과 함께 재생할 수 없습니다.</string>
+
+    <!-- Writes that failed (the dialog's title) -->
+    <string name="failed_like">좋아요를 표시하지 못했습니다</string>
+    <string name="failed_unlike">좋아요를 취소하지 못했습니다</string>
+    <string name="failed_save">보관함에 저장하지 못했습니다</string>
+    <string name="failed_remove">보관함에서 삭제하지 못했습니다</string>
+    <string name="failed_pin">다시 듣기에 고정하지 못했습니다</string>
+    <string name="failed_unpin">고정을 해제하지 못했습니다</string>
+
+    <!-- Account -->
+    <string name="account_and_settings">계정과 설정</string>
+    <string name="account_default_name">YouTube Music 계정</string>
+    <string name="account_signed_in">로그인됨</string>
+    <string name="account_signed_out">로그인 안 됨</string>
+    <string name="account_signed_out_hint">로그인하면 내 보관함과 추천을 볼 수 있어요</string>
+    <string name="account_checking">확인 중…</string>
+    <string name="account_sample">샘플 데이터</string>
+    <string name="account_sample_hint">계정 없이 실행 중</string>
+    <string name="sign_in">로그인</string>
+    <string name="sign_in_title">YouTube Music 로그인</string>
+    <string name="my_channel">내 채널</string>
+
+    <!-- Song and page menus, library writes -->
+    <string name="start_radio">라디오 시작</string>
+    <string name="start_mix">믹스 시작</string>
+    <string name="share">공유</string>
+    <string name="go_to_album">앨범으로 이동</string>
+    <string name="go_to_artist">아티스트로 이동</string>
+    <string name="save_to_library">보관함에 저장</string>
+    <string name="remove_from_library">보관함에서 삭제</string>
+    <string name="pin_to_listen_again">다시 듣기에 고정</string>
+    <string name="unpin_from_listen_again">다시 듣기에서 고정 해제</string>
+    <string name="see_all">%1$s 모두 보기</string>
+
+    <!-- Home -->
+    <string name="home_failed">홈을 불러오지 못했습니다</string>
+    <string name="home_sample_note">샘플 음악 · 실제 오디오 없음</string>
+    <string name="pinned_suffix">, 고정됨</string>
+
+    <!-- Library -->
+    <string name="library_failed">보관함을 불러오지 못했습니다</string>
+    <string name="library_recent">최근 활동</string>
+    <string name="library_category_failed">%1$s을(를) 불러오지 못했습니다</string>
+    <string name="library_category_empty">아직 %1$s이(가) 없습니다</string>
+    <string name="library_category_empty_hint">YouTube Music에서 저장한 항목이 여기에 표시됩니다.</string>
+    <string name="library_songs">보관함 노래</string>
+    <string name="library_artists">보관함</string>
+    <string name="library_subscriptions">구독</string>
+
+    <!-- Release, playlist, artist pages -->
+    <string name="release_failed">앨범을 불러오지 못했습니다</string>
+    <string name="playlist_failed">재생목록을 불러오지 못했습니다</string>
+    <string name="playlist_mine">재생목록 · 나</string>
+    <string name="playlist_by">재생목록 · %1$s</string>
+    <string name="download_unavailable">다운로드 (사용할 수 없음)</string>
+    <string name="artist_failed">아티스트를 불러오지 못했습니다</string>
+    <string name="artist_subscribe">구독</string>
+    <string name="artist_subscribed">구독 중</string>
+    <string name="artist_about">아티스트 정보</string>
+    <string name="artist_play_radio">%1$s 라디오 재생</string>
+
+    <!-- Queue sources (the queue header's second line) -->
+    <string name="source_mix">%1$s 믹스</string>
+    <string name="source_radio">%1$s 라디오</string>
+    <string name="source_artist_songs">%1$s 노래</string>
+
+    <!-- Search -->
+    <string name="search_hint">노래, 아티스트, 앨범 검색</string>
+    <string name="search_failed">검색하지 못했습니다</string>
+    <string name="search_no_results">\'%1$s\'에 대한 결과가 없습니다</string>
+    <string name="search_no_results_library">보관함 검색은 내 재생목록과 보관함의 노래·앨범·아티스트만 찾습니다.</string>
+    <string name="search_no_results_hint">다른 검색어를 입력해 보세요.</string>
+    <string name="search_empty_title">음악 검색</string>
+    <string name="search_empty_hint">노래, 아티스트, 앨범, 재생목록을 검색하세요.</string>
+    <string name="search_recent">최근 검색한 항목</string>
+    <string name="search_scope_catalog">YouTube Music</string>
+    <string name="search_scope_library">보관함</string>
+    <string name="search_filter_top">인기 검색 결과</string>
+
+    <!-- Player -->
+    <string name="open_player">플레이어 열기, %1$s, %2$s</string>
+    <string name="collapse_player">플레이어 접기</string>
+    <string name="position">재생 위치</string>
+    <string name="total_time">전체 재생 시간</string>
+    <string name="remaining_time">남은 재생 시간</string>
+    <string name="show_total_time">전체 재생 시간 보기</string>
+    <string name="show_remaining_time">남은 재생 시간 보기</string>
+    <string name="unlike">좋아요 취소</string>
+    <string name="no_video">이 곡에는 동영상이 없습니다</string>
+    <string name="no_song">이 동영상에는 노래 버전이 없습니다</string>
+    <string name="lyrics">가사</string>
+    <string name="lyrics_looking">가사 찾는 중</string>
+    <string name="lyrics_looking_timed">%1$s에서 시간 가사 찾는 중</string>
+    <string name="lyrics_looking_plain">%1$s 가사 받는 중</string>
+    <string name="lyrics_looking_service_too">%1$s 가사도 함께 가져오는 중</string>
+    <string name="lyrics_extras_menu">발음·번역 보기</string>
+    <string name="player_lyrics_readings">한글 발음 보기</string>
+    <string name="player_lyrics_translation">번역 보기</string>
+    <string name="copy_lyrics">가사 복사</string>
+    <string name="lyrics_copied">가사를 복사했어요</string>
+    <string name="close_player_menu">메뉴 닫기</string>
+    <string name="lyrics_ai_working">AI 작업 중</string>
+    <string name="lyrics_ai_working_detail">AI가 발음·번역을 만드는 중이에요 (보통 30초쯤)</string>
+    <string name="lyrics_ai_failed">만들지 못했어요</string>
+    <string name="lyrics_ai_failed_detail">지금은 발음·번역을 만들지 못했어요</string>
+    <string name="lyrics_show_readings">발음</string>
+    <string name="lyrics_show_translation">번역</string>
+    <string name="lyrics_missed_timed">%1$s · 시간 가사 없음</string>
+    <string name="lyrics_missed_plain">%1$s · 가사 없음</string>
+    <string name="lyrics_missed_failed">%1$s · 연결 안 됨</string>
+    <string name="show_controls">재생 조작 보이기</string>
+    <string name="lyrics_none">이 곡은 가사가 없어요</string>
+    <string name="lyrics_failed">가사를 불러오지 못했어요</string>
+    <string name="lyrics_source">출처: %1$s</string>
+    <string name="lyrics_ai_blocked">이 곡은 아티스트 차단으로 AI 발음·번역을 사용하지 않아요.</string>
+    <string name="lyrics_ai_unchecked">발음·번역: AI가 만들었고 아직 사람이 확인하지 않았어요</string>
+    <string name="lyrics_unsynced">시간 정보가 없는 가사라 노래를 따라가지 않아요</string>
+    <string name="lyrics_video_unsynced">이 영상은 가사 타이밍이 등록되지 않았어요</string>
+    <string name="queue_failed">대기열을 불러오지 못했습니다</string>
+    <string name="queue_empty">다음 곡이 없습니다</string>
+    <string name="queue_now_playing">지금 재생 중</string>
+    <string name="queue_next">다음 곡</string>
+    <string name="queue_recommended">자동 추천</string>
+    <string name="queue_shuffle">대기열 임의 재생</string>
+    <string name="queue_repeat">대기열 반복</string>
+    <string name="queue_add_next">다음에 재생</string>
+    <string name="queue_add_end">대기열 끝에 추가</string>
+    <string name="queue_added">대기열에 추가했어요</string>
+    <string name="queue_duplicate">이미 대기열에 있어요. 한 번 더 추가하면 중복으로 추가돼요.</string>
+    <string name="queue_edit_unavailable">대기열이 바뀌었거나 처리 중이에요. 다시 시도해 주세요.</string>
+    <string name="queue_metadata_unavailable">곡의 재생 정보를 확인할 수 없어요. 다시 시도해 주세요.</string>
+    <string name="queue_remove_for">%1$s 대기열에서 빼기</string>
+    <string name="queue_remove">빼기</string>
+    <string name="queue_removed">대기열에서 뺐어요</string>
+    <string name="queue_undo">되돌리기</string>
+    <string name="queue_undo_unavailable">대기열이 바뀌어 되돌릴 수 없어요.</string>
+    <string name="queue_reorder_for">%1$s 순서 바꾸기</string>
+    <string name="queue_move_up">위로 이동</string>
+    <string name="queue_move_down">아래로 이동</string>
+    <string name="open_full_player">전체 플레이어 열기</string>
+
+    <!-- Settings -->
+    <string name="settings">설정</string>
+    <string name="settings_account">계정</string>
+    <string name="settings_lyrics">가사</string>
+    <string name="settings_lyrics_summary">가사를 가져올 곳, 번역과 발음</string>
+    <string name="lyrics_youtube_music">YouTube Music 가사</string>
+    <string name="lyrics_youtube_music_summary">YouTube Music의 가사 탭에 있는 가사를 써요. 시간 정보가 없어서 줄이 따라 움직이지 않아요.</string>
+    <string name="lyrics_lrclib">LRCLIB 시간 가사</string>
+    <string name="lyrics_lrclib_summary">노래에 맞춰 줄이 넘어가는 시간 가사를 LRCLIB에서 찾아요.</string>
+    <string name="lyrics_extras">번역과 발음 (AI)</string>
+    <string name="lyrics_extras_summary">일본어 가사에는 낱말마다 한글 발음을, 일본어·영어 가사에는 한국어 번역을 AI가 달아 줘요.</string>
+    <string name="settings_dev">개발 플래그</string>
+    <string name="settings_dev_summary">앱을 만들면서 쓰는 스위치</string>
+    <string name="account_sample_note">샘플 데이터로 실행 중이라 로그인할 수 없어요. 개발 플래그의 \'샘플 데이터로 실행\'을 끄고 앱을 다시 시작하면 계정을 쓸 수 있어요.</string>
+    <string name="sign_out_here">이 기기에서 로그아웃</string>
+    <string name="sign_out_note">이 앱에 저장된 YouTube Music 로그인만 지웁니다. 다른 기기와 브라우저의 로그인은 그대로입니다.</string>
+    <string name="sign_in_summary">Google 계정으로 YouTube Music에 로그인</string>
+    <string name="sign_out_confirm">이 기기에서 로그아웃할까요?</string>
+    <string name="sign_out">로그아웃</string>
+
+    <string name="dev_mock_clock">가짜 재생 진행</string>
+    <string name="dev_mock_clock_summary">샘플 데이터에는 소리가 없어서, 재생 중이면 위치를 1초씩 움직이고 곡이 끝나면 다음 곡으로 넘겨요. 끄면 위치는 직접 옮길 때만 바뀌어요. 계정 데이터에서는 실제로 재생돼서 쓰지 않아요.</string>
+    <string name="dev_sample_data">샘플 데이터로 실행</string>
+    <string name="dev_sample_data_summary">계정 대신 앱에 들어 있는 샘플 음악으로 화면을 확인해요. 앱을 다시 시작하면 적용돼요.</string>
+    <string name="dev_response_shape">계정 응답 구조</string>
+    <string name="dev_response_shape_summary">프로필을 가져온 응답의 키 구조(값은 빼고)</string>
+    <string name="dev_response_shape_empty">아직 불러온 적이 없어요. 로그인한 상태에서 \'다시 불러오기\'를 눌러 보세요.</string>
+    <string name="dev_reload">다시 불러오기</string>
+    <string name="dev_record_log">재생 로그 기록</string>
+    <string name="dev_record_log_summary">켜면 재생에서 일어난 일(곡 찾기, 조각 받기, 재생·일시정지, 오류)을 파일로 남겨요. 앱을 다시 켜도 끌 때까지 계속돼요. 주소와 쿠키는 남기지 않아요.</string>
+    <string name="dev_share_log">재생 로그 공유</string>
+    <string name="dev_share_log_none">아직 기록한 로그가 없어요.</string>
+    <string name="dev_playback_overlay">재생 정보 오버레이</string>
+    <string name="dev_playback_overlay_summary">지금 받는 스트림, 쌓인 버퍼, 다음 곡 준비, 곡을 찾는 데 걸린 시간을 화면 위에 띄워요. 계정 데이터로 재생할 때만 보여요.</string>
+    <string name="dev_playback_timeline">재생 타임라인</string>
+    <string name="dev_playback_timeline_summary">최근 1분 동안의 곡 찾기, 조각 받기, 플레이어 변화, 오류와 버퍼 양을 시간 축에 그려요.</string>
+
+    <!-- Developer overlays (over the app) -->
+    <string name="overlay_nothing">재생 중인 곡 없음</string>
+    <string name="overlay_buffer">버퍼 %1$.1f초 앞 · 위치 %2$s</string>
+    <string name="overlay_next">다음 %1$s</string>
+    <string name="overlay_next_none">다음 준비 없음</string>
+    <string name="overlay_stream">스트림 %1$s</string>
+    <string name="overlay_timings">찾기 %1$s</string>
+    <string name="overlay_decoder">디코더 %1$s</string>
+    <string name="overlay_video">영상 %1$s</string>
+    <string name="overlay_lane_buffer">버퍼</string>
+    <string name="overlay_lane_resolve">찾기</string>
+    <string name="overlay_lane_chunk">조각</string>
+    <string name="overlay_lane_player">플레이어</string>
+    <string name="overlay_lane_error">오류</string>
+    <string name="overlay_axis">−60초 … 지금</string>
+    <string name="settings_ambient">앰비언트·셰이더</string>
+    <string name="settings_ambient_summary">앨범·영상 셰이더, 블러, 비트 반응과 설정 파일</string>
+    <string name="ambient_preview">미리보기</string>
+    <string name="ambient_preview_summary">테스트 이미지의 실제 렌더링이에요. 음악 반응은 실제 재생 화면에서 확인해 주세요.</string>
+    <string name="ambient_preview_album">앨범</string>
+    <string name="ambient_preview_video">영상</string>
+    <string name="ambient_export">JSON 내보내기</string>
+    <string name="ambient_export_summary">현재 앰비언트 설정만 JSON 파일로 저장해요.</string>
+    <string name="ambient_export_ok">앰비언트 설정 파일을 저장했어요.</string>
+    <string name="ambient_export_error">설정 파일을 저장하지 못했어요.</string>
+    <string name="ambient_reset">기본값으로 초기화</string>
+    <string name="ambient_reset_message">앰비언트·셰이더 설정을 모두 기본값으로 되돌릴까요?</string>
+    <string name="ambient_confirm">확인</string>
+    <string name="ambient_cancel">취소</string>
+    <string name="ambient_percent">%1$d%%</string>
+    <string name="ambient_passes">%1$d회</string>
+    <string name="ambient_ms">%1$d ms</string>
+    <string name="ambient_fps">%1$d FPS</string>
+    <string name="ambient_px">%1$d px</string>
+    <string name="ambient_group_album">앨범 아트 셰이더</string>
+    <string name="ambient_group_video">영상 셰이더</string>
+    <string name="ambient_group_halo">영상 앰비언트 확산</string>
+    <string name="ambient_group_audio">음악 비트 반응</string>
+    <string name="ambient_group_performance">성능</string>
+    <string name="ambient_album_enabled">앨범 셰이더</string>
+    <string name="ambient_album_enabled_summary">앨범 아트를 기반으로 움직이는 배경을 그려요.</string>
+    <string name="ambient_album_opacity">불투명도</string>
+    <string name="ambient_album_opacity_summary">앨범 셰이더와 기본 배경을 섞는 비율이에요.</string>
+    <string name="ambient_album_blur">블러 반복 횟수</string>
+    <string name="ambient_album_blur_summary">Kawase 블러의 반복 횟수예요. 0이면 블러를 적용하지 않아요.</string>
+    <string name="ambient_album_warp">왜곡 강도</string>
+    <string name="ambient_album_warp_summary">이미지의 좌표를 흐르는 듯 변형하는 정도예요.</string>
+    <string name="ambient_album_speed">움직임 속도</string>
+    <string name="ambient_album_speed_summary">셰이더의 시간 진행 속도예요. 0이면 정지해요.</string>
+    <string name="ambient_album_saturation">채도</string>
+    <string name="ambient_album_saturation_summary">0은 회색조, 1은 원본 채도예요.</string>
+    <string name="ambient_album_dither">디더링</string>
+    <string name="ambient_album_dither_summary">색 띠 현상을 줄이는 미세한 노이즈의 강도예요.</string>
+    <string name="ambient_album_scale">확대율</string>
+    <string name="ambient_album_scale_summary">셰이더의 텍스처 좌표를 확대하거나 축소해요.</string>
+    <string name="ambient_album_tint">어두운 부분의 색 혼합</string>
+    <string name="ambient_album_tint_summary">어두운 픽셀을 기본 배경색과 섞어요.</string>
+    <string name="ambient_album_brightness">밝기</string>
+    <string name="ambient_album_brightness_summary" formatted="false">셰이더 원본의 밝기를 조절해요. 100%는 별도의 밝기 감소 없음이에요.</string>
+    <string name="ambient_album_transition">곡 전환 시간</string>
+    <string name="ambient_album_transition_summary">이전 앨범과 새로운 앨범의 배경이 섞이는 시간이에요.</string>
+    <string name="ambient_video_enabled">영상 셰이더</string>
+    <string name="ambient_video_enabled_summary">실제 영상 프레임으로 전체 배경을 움직여요. 외곽 확산과 별개예요.</string>
+    <string name="ambient_video_opacity">불투명도</string>
+    <string name="ambient_video_opacity_summary">영상 셰이더와 기본 배경을 섞는 비율이에요.</string>
+    <string name="ambient_video_blur">블러 반복 횟수</string>
+    <string name="ambient_video_blur_summary">영상 기반 셰이더 텍스처의 Kawase 블러 횟수예요.</string>
+    <string name="ambient_video_warp">왜곡 강도</string>
+    <string name="ambient_video_warp_summary">영상 기반 배경 좌표의 변형 정도예요.</string>
+    <string name="ambient_video_speed">움직임 속도</string>
+    <string name="ambient_video_speed_summary">영상 셰이더의 움직임 속도예요.</string>
+    <string name="ambient_video_saturation">채도</string>
+    <string name="ambient_video_saturation_summary">영상 셰이더의 색상 채도예요.</string>
+    <string name="ambient_video_dither">디더링</string>
+    <string name="ambient_video_dither_summary">영상 셰이더 색 띠 현상을 줄이는 노이즈 강도예요.</string>
+    <string name="ambient_video_scale">확대율</string>
+    <string name="ambient_video_scale_summary">영상 셰이더의 배경 텍스처 확대율이에요.</string>
+    <string name="ambient_video_tint">어두운 부분의 색 혼합</string>
+    <string name="ambient_video_tint_summary">어두운 영상 픽셀을 기본 배경색과 섞어요.</string>
+    <string name="ambient_video_brightness">밝기</string>
+    <string name="ambient_video_brightness_summary" formatted="false">영상 셰이더 원본의 밝기를 조절해요. 100%는 별도의 밝기 감소 없음이에요.</string>
+    <string name="ambient_video_response">색상 반응 시간</string>
+    <string name="ambient_video_response_summary">새 영상 프레임의 색이 이전 색에서 전환되는 시간이에요.</string>
+    <string name="ambient_halo_enabled">영상 외곽 확산</string>
+    <string name="ambient_halo_enabled_summary">실제 영상 프레임 전체를 투명한 여백에서 블러 처리해요.</string>
+    <string name="ambient_halo_opacity">확산 불투명도</string>
+    <string name="ambient_halo_opacity_summary">영상 바깥으로 퍼지는 빛의 강도예요.</string>
+    <string name="ambient_halo_blur">확산 블러 반경</string>
+    <string name="ambient_halo_blur_summary">영상 짧은 변 대비 가우시안 표준편차예요. 높일수록 넓고 부드럽게 퍼져요.</string>
+    <string name="ambient_halo_scale">확산 원본 확대율</string>
+    <string name="ambient_halo_scale_summary">블러된 영상 이미지의 원본 크기를 조절해요.</string>
+    <string name="ambient_halo_brightness">확산 밝기</string>
+    <string name="ambient_halo_brightness_summary" formatted="false">영상 주변 빛의 원본 밝기를 조절해요. 블러의 자연스러운 투명도 감소는 유지해요.</string>
+    <string name="ambient_album_beat">앨범 음악 반응</string>
+    <string name="ambient_album_beat_summary">재생 중인 음악의 저음 상승과 음량에 앨범 셰이더가 반응해요.</string>
+    <string name="ambient_video_beat">영상 음악 반응</string>
+    <string name="ambient_video_beat_summary">영상의 실제 소리에 영상 셰이더가 반응해요.</string>
+    <string name="ambient_beat_threshold">감지 임계값</string>
+    <string name="ambient_beat_threshold_summary">낮출수록 작은 저음 변화와 음량에도 민감하게 반응해요.</string>
+    <string name="ambient_album_beat_speed">앨범 비트 속도 배율</string>
+    <string name="ambient_album_beat_speed_summary">음량이 감지 임계값을 넘으면 앨범 셰이더의 움직임을 빠르게 해요.</string>
+    <string name="ambient_album_beat_zoom">앨범 비트 확대량</string>
+    <string name="ambient_album_beat_zoom_summary">저음의 상승에 맞춰 앨범 셰이더를 확대하는 최대 비율이에요.</string>
+    <string name="ambient_video_beat_speed">영상 비트 속도 배율</string>
+    <string name="ambient_video_beat_speed_summary">음량이 감지 임계값을 넘으면 영상 셰이더 움직임을 빠르게 해요.</string>
+    <string name="ambient_video_beat_zoom">영상 비트 확대량</string>
+    <string name="ambient_video_beat_zoom_summary">저음과 음량에 맞춰 영상 셰이더를 확대하는 최대 비율이에요.</string>
+    <string name="ambient_beat_attack">반응 상승 시간</string>
+    <string name="ambient_beat_attack_summary">비트 반응이 커지는 속도를 조절하는 시간 상수예요.</string>
+    <string name="ambient_beat_release">반응 감소 시간</string>
+    <string name="ambient_beat_release_summary">비트 반응이 기본 상태로 돌아오는 시간 상수예요.</string>
+    <string name="ambient_video_sample_width">영상 샘플 해상도</string>
+    <string name="ambient_video_sample_width_summary">실제 영상 비율을 유지한 채 긴 변의 픽셀 수를 제한해요.</string>
+    <string name="ambient_video_fps">영상 샘플링 FPS</string>
+    <string name="ambient_video_fps_summary">실제 영상 프레임을 읽는 최대 빈도예요. 기기에 따라 낮아질 수 있어요.</string>
+    <string name="ambient_render_fps">셰이더 렌더링 FPS</string>
+    <string name="ambient_render_fps_summary">움직이는 셰이더의 최대 갱신 빈도예요. 화면과 기기 성능에 따라 달라져요.</string>
+    <string name="ambient_album_luminance_limit">최대 휘도</string>
+    <string name="ambient_album_luminance_limit_summary" formatted="false">셰이더의 밝기 상한을 상대 휘도로 제한해요. 100%는 제한 없음이에요.</string>
+    <string name="ambient_album_vignette">비네팅</string>
+    <string name="ambient_album_vignette_summary" formatted="false">화면 모서리를 어둡게 하는 정도예요. 0%는 끔, 15%는 기존 Kawarp 효과예요.</string>
+    <string name="ambient_album_protect_text">가독성 보호</string>
+    <string name="ambient_album_protect_text_summary" formatted="false">글자의 대비를 위해 셰이더의 상대 휘도를 최대 3.8%로 제한해요. 밝은 배경에서 글자가 읽기 어려울 때 켜세요.</string>
+    <string name="ambient_video_luminance_limit">최대 휘도</string>
+    <string name="ambient_video_luminance_limit_summary" formatted="false">영상 셰이더의 밝기 상한이에요. 100%는 제한 없음이에요.</string>
+    <string name="ambient_video_vignette">비네팅</string>
+    <string name="ambient_video_vignette_summary" formatted="false">영상 셰이더의 모서리를 어둡게 해요. 0%는 끔, 15%는 기존 Kawarp 효과예요.</string>
+    <string name="ambient_video_protect_text">가독성 보호</string>
+    <string name="ambient_video_protect_text_summary" formatted="false">글자 영역의 최대 휘도를 3.8%, 영상 가까이의 조명을 최대 23%로 제한해요. 밝은 배경에서 켜세요.</string>
+    <string name="ambient_halo_luminance_limit">확산 최대 휘도</string>
+    <string name="ambient_halo_luminance_limit_summary" formatted="false">영상 바깥으로 번지는 빛의 밝기 상한이에요. 100%는 제한 없음이며 영상 가독성 보호를 켜면 추가 제한이 적용돼요.</string>
+    <string name="sleep_timer">취침 타이머</string>
+    <string name="queue_sleep_timer">대기열 취침 타이머</string>
+    <string name="sleep_timer_off">꺼짐</string>
+    <string name="sleep_timer_active">타이머 작동 중</string>
+    <string name="sleep_timer_remaining">%1$s 남음</string>
+    <string name="sleep_timer_track_end">현재 곡이 끝나면</string>
+    <string name="sleep_timer_track_active">현재 곡 종료 시 일시정지</string>
+    <string name="sleep_timer_duration">시간 선택</string>
+    <string name="sleep_timer_minutes">%1$d분</string>
+    <string name="sleep_timer_hours">%1$d시간</string>
+    <string name="sleep_timer_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="sleep_timer_custom">직접 설정</string>
+    <string name="sleep_timer_custom_help">5분 단위로 최대 12시간까지 설정해요.</string>
+    <string name="sleep_timer_fade">마지막 30초간 소리 줄이기</string>
+    <string name="sleep_timer_fade_help">시간 지정 타이머에 적용하며, 기기 음량은 바꾸지 않아요.</string>
+    <string name="sleep_timer_fade_active">종료 전 소리를 줄여요.</string>
+    <string name="sleep_timer_start">타이머 시작</string>
+    <string name="sleep_timer_change">타이머 변경</string>
+    <string name="sleep_timer_cancel">타이머 취소</string>
+    <string name="sleep_timer_end_help">곡을 건너뛰거나 다른 곡을 선택하면 취소돼요.</string>
+    <string name="sleep_timer_background_help">플레이어를 닫아도 타이머가 계속 작동해요.</string>
+</resources>
